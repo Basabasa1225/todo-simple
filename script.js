@@ -7,6 +7,7 @@ const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
 const subjectSelect = document.getElementById('subject-select');
 const dateInput = document.getElementById('todo-date');
+const repeatSelect = document.getElementById('todo-repeat');
 const list = document.getElementById('todo-list');
 const emptyMessage = document.getElementById('empty-message');
 
@@ -52,6 +53,7 @@ render();
 
 
 // ToDoを追加する
+// ToDoを追加する
 form.addEventListener('submit', (event) => {
 
   event.preventDefault();
@@ -59,23 +61,34 @@ form.addEventListener('submit', (event) => {
   const text = input.value.trim();
   const subject = subjectSelect.value;
   const date = dateInput.value;
+  const repeat = repeatSelect.value;
 
   if (!text) return;
+
+  // 繰り返しを設定した場合、期限を必須にする
+  if (repeat !== 'none' && !date) {
+    alert('繰り返しを設定する場合は、期限を入力してください。');
+    return;
+  }
 
   todos.push({
     id: crypto.randomUUID(),
     text,
     subject,
     date,
-    completed: false
+    repeat,
+    completed: false,
+    nextCreated: false
   });
 
+  // 入力欄をリセット
   input.value = '';
   dateInput.value = '';
+  repeatSelect.value = 'none';
 
   saveAndRender();
-
   input.focus();
+
 });
 
 
@@ -95,6 +108,7 @@ function loadTodos() {
     return [];
 
   }
+
 }
 
 
@@ -137,6 +151,7 @@ function getToday() {
 
 
 // 期限までの日数を計算する
+// 期限までの日数を計算する
 function getDaysUntil(date) {
 
   const today = new Date(getToday() + 'T00:00:00');
@@ -145,6 +160,42 @@ function getDaysUntil(date) {
   const difference = target - today;
 
   return Math.round(difference / (1000 * 60 * 60 * 24));
+
+}
+
+
+// 繰り返しタスクの次の期限を計算する
+function getNextDate(date, repeat) {
+
+  const [year, month, day] = date.split('-').map(Number);
+
+  let next;
+
+  if (repeat === 'daily') {
+
+    next = new Date(year, month - 1, day + 1);
+
+  } else if (repeat === 'weekly') {
+
+    next = new Date(year, month - 1, day + 7);
+
+  } else if (repeat === 'monthly') {
+
+    const lastDay = new Date(year, month + 1, 0).getDate();
+
+    next = new Date(year, month, Math.min(day, lastDay));
+
+  } else {
+
+    return '';
+
+  }
+
+  const y = next.getFullYear();
+  const m = String(next.getMonth() + 1).padStart(2, '0');
+  const d = String(next.getDate()).padStart(2, '0');
+
+  return `${y}-${m}-${d}`;
 
 }
 
@@ -333,12 +384,34 @@ function render() {
       );
 
       check.addEventListener('change', () => {
+  todo.completed = check.checked;
 
-        todo.completed = check.checked;
+  // タスクを完了にしたとき
+  if (
+    check.checked &&
+    todo.repeat &&
+    todo.repeat !== 'none' &&
+    !todo.nextCreated
+  ) {
+    const nextDate = getNextDate(todo.date, todo.repeat);
 
-        saveAndRender();
+    // 次回のタスクを追加
+    todos.push({
+      id: crypto.randomUUID(),
+      text: todo.text,
+      subject: todo.subject,
+      date: nextDate,
+      repeat: todo.repeat,
+      completed: false,
+      nextCreated: false
+    });
 
-      });
+    // 二重に作成されないようにする
+    todo.nextCreated = true;
+  }
+
+  saveAndRender();
+});
 
       // ToDoの文字
       const text = document.createElement('span');

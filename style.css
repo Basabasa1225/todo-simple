@@ -1,11 +1,19 @@
 /* 全体のデザイン */
+/* 韓国風の丸みのあるフォント */
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+/* 全体のデザイン */
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 500;
   margin: 0;
   padding: 30px 20px;
-  background-color: #f7f4ee;
-  color: #51483f;
+  background-color: #F7F1ED;
+  color: #554943;
   transition: background-color 0.5s;
+}
+.app {
+  max-width: 650px;
+  margin: 0 auto;
 }
 
 .app {
@@ -28,25 +36,23 @@ body {
 
 h1 {
   font-size: 28px;
-  letter-spacing: 2px;
-  color: #655448;
+  letter-spacing: 3px;
+  color: #765D58;
 }
 
 h2 {
   font-size: 19px;
   margin-bottom: 12px;
-  color: #655448;
+  color: #765D58;
 }
-
 /* 入力フォーム */
 .todo-form {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(80, 60, 40, 0.06);
+  background-color: #FFFCFA;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(120, 85, 75, 0.08);
   margin-bottom: 30px;
 }
-
 .todo-form label {
   display: block;
   margin-bottom: 8px;
@@ -77,35 +83,54 @@ h2 {
 }
 
 /* 期限入力欄 */
+/* 期限・繰り返し入力欄 */
 .date-row {
+  display: flex;
+  gap: 15px;
   margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.date-field,
+.repeat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .date-row label {
-  display: block;
-  margin-bottom: 6px;
+  font-size: 14px;
 }
 
-.date-row input {
+.date-row input,
+.date-row select {
   padding: 8px;
-  border: 1px solid #e3ddd3;
+  border: 1px solid #E8C9C4;
   border-radius: 8px;
-  color: #51483f;
+  color: #554545;
+  background-color: #FFFCF8;
+  box-sizing: border-box;
 }
+
+.repeat-field select {
+  min-width: 120px;
+}
+ 
 
 /* ボタン */
+/* ボタン */
 button {
-  background-color: #a58b76;
+  background-color: #C99591;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 9px 16px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: 0.2s;
 }
 
 button:hover {
-  background-color: #88715e;
+  background-color: #B47D79;
 }
 
 /* 期限が迫った課題 */
@@ -220,17 +245,16 @@ body.danger-4 {
 
 /* ToDoカード */
 .todo-item {
-  background-color: white;
-  padding: 14px;
-  margin: 12px 0;
-  border-radius: 10px;
+  background-color: #FFFCFA;
+  padding: 16px;
+  margin: 14px 0;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  box-shadow: 0 2px 8px rgba(80, 60, 40, 0.05);
+  box-shadow: 0 3px 12px rgba(120, 85, 75, 0.06);
 }
-
 .todo-text {
   display: inline-block;
   max-width: 72%;
@@ -293,13 +317,12 @@ body.danger-4 {
 .progress-section {
   margin-top: 20px;
   margin-bottom: 25px;
-  padding: 20px;
-  background-color: #fff;
-  border: 1px solid #e9e1d7;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(80, 60, 40, 0.05);
+  padding: 22px;
+  background-color: #FFFCFA;
+  border: 1px solid #F0E4DF;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(120, 85, 75, 0.06);
 }
-
 .progress-section h2 {
   margin-top: 0;
 }
@@ -317,11 +340,10 @@ body.danger-4 {
   border-radius: 10px;
   overflow: hidden;
 }
-
 #progress-fill {
   width: 0%;
   height: 100%;
-  background-color: #b49a82;
+  background-color: #C99591;
   border-radius: 10px;
   transition: width 0.3s;
 }
@@ -362,4 +384,13 @@ footer {
   .urgent-date {
     margin-left: 0;
   }
+}
+/* ToDoカードのホバーアニメーション */
+.todo-item {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.todo-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 18px rgba(120, 85, 75, 0.13);
 }
