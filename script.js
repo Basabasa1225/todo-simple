@@ -10,8 +10,15 @@ const dateInput = document.getElementById('todo-date');
 const list = document.getElementById('todo-list');
 const emptyMessage = document.getElementById('empty-message');
 
+// 緊急課題表示用
+const urgentSection = document.getElementById('urgent-section');
+const urgentMessage = document.getElementById('urgent-message');
+const urgentList = document.getElementById('urgent-list');
+
 const subjects = ['国語', '数学', '英語', '生物', '地理', 'その他'];
+
 let todos = loadTodos();
+
 
 // 課題の進捗状況を更新する
 function updateProgress() {
@@ -39,10 +46,14 @@ function updateProgress() {
   document.getElementById('progress-fill').style.width = rate + '%';
 }
 
+
+// 最初に画面を表示する
 render();
+
 
 // ToDoを追加する
 form.addEventListener('submit', (event) => {
+
   event.preventDefault();
 
   const text = input.value.trim();
@@ -67,9 +78,12 @@ form.addEventListener('submit', (event) => {
   input.focus();
 });
 
+
 // 保存したToDoを読み込む
 function loadTodos() {
+
   try {
+
     const stored = JSON.parse(
       localStorage.getItem(STORAGE_KEY) || '[]'
     );
@@ -77,18 +91,26 @@ function loadTodos() {
     return Array.isArray(stored) ? stored : [];
 
   } catch {
+
     return [];
+
   }
 }
 
+
 // ToDoを保存して画面を更新する
 function saveAndRender() {
+
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+
   render();
+
 }
+
 
 // 日付を見やすい形式にする
 function formatDate(date) {
+
   if (!date) {
     return '期限なし';
   }
@@ -96,10 +118,13 @@ function formatDate(date) {
   const parts = date.split('-');
 
   return Number(parts[1]) + '月' + Number(parts[2]) + '日';
+
 }
+
 
 // 今日の日付を取得する
 function getToday() {
+
   const today = new Date();
 
   const year = today.getFullYear();
@@ -107,10 +132,169 @@ function getToday() {
   const day = String(today.getDate()).padStart(2, '0');
 
   return year + '-' + month + '-' + day;
+
 }
+
+
+// 期限までの日数を計算する
+function getDaysUntil(date) {
+
+  const today = new Date(getToday() + 'T00:00:00');
+  const target = new Date(date + 'T00:00:00');
+
+  const difference = target - today;
+
+  return Math.round(difference / (1000 * 60 * 60 * 24));
+
+}
+
+
+// 緊急課題を取得する
+function getUrgentTodos() {
+
+  return todos
+    .filter(todo => {
+
+      if (todo.completed || !todo.date) {
+        return false;
+      }
+
+      const days = getDaysUntil(todo.date);
+
+      return days <= 2;
+
+    })
+    .sort((a, b) => {
+
+      return a.date.localeCompare(b.date);
+
+    });
+
+}
+
+
+// 緊急課題を画面に表示する
+function updateUrgentSection() {
+
+  const urgentTodos = getUrgentTodos();
+
+  urgentList.replaceChildren();
+
+  // 緊急課題がない場合
+  if (urgentTodos.length === 0) {
+
+    urgentSection.hidden = true;
+
+  } else {
+
+    urgentSection.hidden = false;
+
+    urgentMessage.textContent =
+      urgentTodos.length + '件の課題に注意してください！';
+
+    // 課題を1件ずつ表示
+    for (const todo of urgentTodos) {
+
+      const item = document.createElement('li');
+
+      item.className = 'urgent-item';
+
+      const days = getDaysUntil(todo.date);
+
+      if (days < 0) {
+
+        item.classList.add('urgent-overdue');
+
+      } else if (days === 0) {
+
+        item.classList.add('urgent-today');
+
+      } else {
+
+        item.classList.add('urgent-soon');
+
+      }
+
+      const text = document.createElement('span');
+
+      text.className = 'urgent-text';
+      text.textContent = todo.text;
+
+      const subject = document.createElement('span');
+
+      subject.className = 'urgent-subject';
+      subject.textContent = todo.subject || 'その他';
+
+      const date = document.createElement('span');
+
+      date.className = 'urgent-date';
+
+      if (days < 0) {
+
+        date.textContent = '期限切れ！';
+
+      } else if (days === 0) {
+
+        date.textContent = '今日が期限！';
+
+      } else if (days === 1) {
+
+        date.textContent = '明日が期限';
+
+      } else {
+
+        date.textContent = '明後日が期限';
+
+      }
+
+      item.append(text, subject, date);
+
+      urgentList.append(item);
+
+    }
+
+  }
+
+  // 背景色を変更する
+  updateDangerLevel(urgentTodos.length);
+
+}
+
+
+// 課題数に応じて背景色を変更する
+function updateDangerLevel(count) {
+
+  document.body.classList.remove(
+    'danger-1',
+    'danger-2',
+    'danger-3',
+    'danger-4'
+  );
+
+  if (count === 1) {
+
+    document.body.classList.add('danger-1');
+
+  } else if (count <= 3 && count >= 2) {
+
+    document.body.classList.add('danger-2');
+
+  } else if (count <= 5 && count >= 4) {
+
+    document.body.classList.add('danger-3');
+
+  } else if (count >= 6) {
+
+    document.body.classList.add('danger-4');
+
+  }
+
+}
+
 
 // ToDoを教科別に表示する
 function render() {
+
   list.replaceChildren();
 
   for (const subject of subjects) {
@@ -149,8 +333,11 @@ function render() {
       );
 
       check.addEventListener('change', () => {
+
         todo.completed = check.checked;
+
         saveAndRender();
+
       });
 
       // ToDoの文字
@@ -168,24 +355,22 @@ function render() {
       // 期限によって色を変える
       if (todo.date && !todo.completed) {
 
-        const today = getToday();
+        const days = getDaysUntil(todo.date);
 
-        const tomorrowDate = new Date();
-        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        if (days < 0) {
 
-        const year = tomorrowDate.getFullYear();
-        const month = String(tomorrowDate.getMonth() + 1).padStart(2, '0');
-        const day = String(tomorrowDate.getDate()).padStart(2, '0');
-
-        const tomorrow = year + '-' + month + '-' + day;
-
-        if (todo.date < today) {
           date.classList.add('overdue');
-        } else if (todo.date === today) {
+
+        } else if (days === 0) {
+
           date.classList.add('today');
-        } else if (todo.date === tomorrow) {
+
+        } else if (days === 1) {
+
           date.classList.add('tomorrow');
+
         }
+
       }
 
       // 削除ボタン
@@ -201,14 +386,19 @@ function render() {
       );
 
       deleteButton.addEventListener('click', () => {
+
         todos = todos.filter(item => item.id !== todo.id);
+
         saveAndRender();
+
       });
 
       item.append(check, text, date, deleteButton);
 
       list.append(item);
+
     }
+
   }
 
   // ToDoがない場合のメッセージ
@@ -216,4 +406,8 @@ function render() {
 
   // 課題の進捗状況を更新
   updateProgress();
+
+  // 緊急課題を更新
+  updateUrgentSection();
+
 }

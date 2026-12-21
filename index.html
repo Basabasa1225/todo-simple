@@ -9,11 +9,12 @@
 </head>
 <body>
   <main class="app">
+
     <header class="app-header">
       <img class="app-icon" src="image/notebook.svg" alt="メモ帳">
-  
     </header>
 
+    <!-- 課題追加フォーム -->
     <form id="todo-form" class="todo-form">
       <label for="todo-input">やること</label>
 
@@ -38,33 +39,47 @@
       </div>
     </form>
 
+    <!-- 期限が迫った課題 -->
+    <section id="urgent-section" class="urgent-section" hidden>
+      <h2>⚠️ 期限が迫っています！</h2>
+
+      <p id="urgent-message"></p>
+
+      <ul id="urgent-list" class="urgent-list"></ul>
+    </section>
+
+    <!-- 課題一覧 -->
     <section class="todo-section" aria-labelledby="todo-heading">
+
       <div class="section-heading">
         <h2 id="todo-heading">一覧</h2>
       </div>
+
       <!-- 課題の進捗状況 -->
-<section class="progress-section">
-  <h2>課題の進捗状況</h2>
+      <section class="progress-section">
+        <h2>課題の進捗状況</h2>
 
-  <p>全課題：<span id="total-count">0</span>件</p>
-  <p>完了：<span id="completed-count">0</span>件</p>
-  <p>未完了：<span id="remaining-count">0</span>件</p>
+        <p>全課題：<span id="total-count">0</span>件</p>
+        <p>完了：<span id="completed-count">0</span>件</p>
+        <p>未完了：<span id="remaining-count">0</span>件</p>
 
-  <p>達成率：<span id="progress-rate">0</span>%</p>
+        <p>達成率：<span id="progress-rate">0</span>%</p>
 
-  <div class="progress-bar">
-    <div id="progress-fill"></div>
-  </div>
-</section>
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+        </div>
+      </section>
 
       <ul id="todo-list" class="todo-list"></ul>
 
       <p id="empty-message" class="empty-message">
         ToDoはありません。
       </p>
+
     </section>
 
     <footer>データはこのブラウザに保存されます。</footer>
+
   </main>
 </body>
 </html>
